@@ -5,8 +5,6 @@
 
 A browser-based generator for the printed cards and schema sheet used in Co-DKG workshops. Participants start from a design problem, name and describe its entities on cards, then link the cards to one another, so that the group builds a knowledge graph of how the parts of the problem relate.
 
-![A Co-DKG card: links on the back (left) and the entity on the front (right)](card-preview.png)
-
 ## What the toolkit makes
 
 - **Cards.** One card per entity, printed two to an A4 sheet. Each card folds down the middle: the entity on the front (name, short description, sketch and notes) and its links on the back (up to six, each with a target card ID, a link type and a short explanation of why the link exists).
