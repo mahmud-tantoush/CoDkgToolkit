@@ -1,4 +1,4 @@
-# Co-Creating Design Knowledge Graphs Method – Cards and Schema Toolkit
+# Co-Creating Design Knowledge Graphs – Cards and Schema Toolkit
 
 Co-DKG (Co-Creating Design Knowledge Graphs) is a project developing a method and toolkit that designers can use to collectively map design knowledge as an interactive and shareable knowledge graph. The page presents a toolkit to test across different design domains. 
 
