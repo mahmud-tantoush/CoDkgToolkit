@@ -13,7 +13,7 @@ A browser-based generator for the printed cards and schema sheet used in Co-DKG 
 
 ## How to use it
 
-1. Open the [toolkit](https://mahmud-tantoush.github.io/CoDkgToolkit/) in a desktop browser (Chrome, Edge, Firefox or Safari).
+1. Open the [toolkit](https://mahmud-tantoush.github.io/CoDkgToolkit/) (Chrome, Edge, Firefox or Safari).
 2. In the left panel, set the card types, link types (up to five), colours, theme and project name. Everything updates on the cards as you type.
 3. Check the cards in the centre, and the schema and rules on the **Schema & rules** tab.
 4. In the right panel, print the cards and the schema sheet, or download the card as SVG, the schema diagram as SVG, or the empty dataset template.
