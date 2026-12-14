@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Co-Creating Design Knowledge Graphs Method &#8211; Cards and Schema Toolkit</title>
+<style>
+/* Styled to match the Co-DKG Pilot Demonstrator: white page, system sans-serif,
+   card-type colours from the printed cards, panel on the left, blue accent. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--panel:light-dark(#f4f4f1,#1b1c20);--ink:light-dark(#151515,#ececec);--mute:light-dark(#5a5a5a,#a6a6aa);--line:light-dark(#dcdcd6,#34353b);--acc:light-dark(#1f5fad,#8fb6ea);
+--sheet:#ffffff;--warn:light-dark(#fdf3e7,#3a2e1c);--warnline:#c58a00;--ok:#2e7d4f;--no:#b3261e;--mm:2.4px;
+/* legacy names used by the script */
+--paper:var(--bg);--soft:var(--mute);--rule:var(--line);--crease:var(--acc);--block:var(--no)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:inherit;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,2.8vw,32px);font-weight:700}h3{font-size:14px;font-weight:600;margin:18px 0 8px}
+p{margin:0 0 .7rem;max-width:78ch}
+button,input{font-family:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+header.top{padding:clamp(20px,3vw,36px) max(3vw,16px) 18px;border-bottom:1px solid var(--line)}
+.lede{max-width:96ch;margin:8px 0 0;font-size:14px;color:var(--ink)}
+details.lede summary{cursor:pointer;list-style:none}details.lede summary::-webkit-details-marker{display:none}
+.more{color:var(--acc);font-weight:600;white-space:nowrap}.more::after{content:" \25BE"}details[open] .more::after{content:" \25B4"}
+details.lede p{margin:8px 0 0;max-width:96ch}details.lede a{color:var(--acc);font-weight:600}details.lede .credit a{color:inherit;font-weight:400}
+.top .credit{max-width:96ch;margin:8px 0 0;font-size:13px;color:var(--mute)}.top .credit a{color:inherit}
+
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr) 290px;align-items:start;border-bottom:1px solid var(--line)}
+.panel,.right{background:var(--panel);padding:16px;position:sticky;top:0;max-height:100vh;overflow:auto;overscroll-behavior:contain;align-self:stretch}
+.panel{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
+@media(max-width:1180px){.layout{grid-template-columns:300px minmax(0,1fr)}.right{grid-column:1/-1;position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{position:static;max-height:none;border-right:0}}
+.stage{padding:clamp(16px,2.5vw,28px);background:var(--bg);min-width:0;overflow-x:hidden}
+
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-size:14px;font-weight:600;color:var(--ink);padding:0;margin-bottom:8px}
+.typerow{display:grid;grid-template-columns:24px 1fr 30px;gap:6px;align-items:center;margin-bottom:6px}
+.typerow .askin{grid-column:2/3;font-size:12.5px!important;color:var(--mute);margin-top:-3px}
+.typerow input[type=text],.field input[type=text],.field input[type=number]{font-size:13.5px;padding:6px 9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;width:100%;min-height:34px}
+input[type=color]{width:24px;height:30px;padding:0;border:1px solid var(--line);background:none;cursor:pointer;border-radius:6px}
+.xbtn{border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer;height:30px;border-radius:8px;font-size:14px;line-height:1}
+.xbtn:hover{color:var(--no);border-color:var(--no)}
+.addbtn{border:1px dashed var(--line);background:none;color:var(--mute);cursor:pointer;padding:8px 10px;font:600 13px system-ui,Arial,sans-serif;width:100%;border-radius:8px;margin-top:2px;min-height:36px}
+.addbtn:hover:not(:disabled){color:var(--ink);border-color:var(--ink)}
+.addbtn:disabled{opacity:.45;cursor:not-allowed}
+.field{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:13.5px}
+.field input{flex:1}
+.field label{color:var(--mute);min-width:6.4rem}
+.go{display:block;text-decoration:none;width:100%;text-align:left;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 14px system-ui,Arial,sans-serif;padding:9px 11px;cursor:pointer;border-radius:8px;margin-bottom:6px;min-height:40px}
+.go:hover{background:var(--acc);border-color:var(--acc)}
+.go.alt{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.go.alt:hover{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc);background:var(--bg)}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+
+.tabs{display:flex;gap:5px;margin-bottom:16px}
+.tab-b{font:600 13px system-ui,Arial,sans-serif;min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab-b[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.picker{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 12.5px system-ui,Arial,sans-serif;min-height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,#8c8c8c);flex:none}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.proof{margin-bottom:28px}
+.prooflabel{font-size:13px;color:var(--mute);margin:0 0 8px;display:flex;gap:10px;flex-wrap:wrap}
+.prooflabel b{color:var(--ink);font-weight:600}
+
+/* card page: the SVG is the card, at true A4 */
+.pagewrap{max-width:calc(var(--mm)*210)}
+.pagewrap svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;background:#fff}
+
+.card2{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:18px}
+.card2 h3:first-child{margin-top:0}
+.mxscroll{overflow-x:auto;padding-bottom:4px}
+table.mx{border-collapse:collapse;font-size:12.5px}
+table.mx th,table.mx td{border:1px solid var(--line);padding:0;text-align:center}
+table.mx thead th.vt{height:96px;vertical-align:bottom;padding:6px 2px}
+table.mx thead th.vt span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;white-space:nowrap;border-left:4px solid var(--c);padding-left:3px}
+table.mx tbody th{text-align:left;padding:4px 8px;font-weight:600;white-space:nowrap;border-left:4px solid var(--c)}
+table.mx td{width:34px;height:30px}
+table.mx td label{display:block;width:100%;height:100%;cursor:pointer;position:relative}
+table.mx td input{position:absolute;opacity:0;width:1px;height:1px}
+table.mx td label span{position:absolute;inset:5px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+table.mx td input:checked + span{background:var(--ink);border-color:var(--ink)}
+table.mx td input:checked + span::after{content:"";position:absolute;left:4px;top:6px;width:9px;height:4px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg)}
+table.mx td input:focus-visible + span{outline:3px solid var(--acc);outline-offset:1px}
+table.mx td.diag label span{border-style:dashed}
+table.mx .corner{background:var(--panel);font-size:12px;color:var(--mute);font-weight:600;padding:6px 8px;text-align:left;white-space:nowrap}
+
+.minibtns{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 0;align-items:center}
+.mb{font:600 12.5px system-ui,Arial,sans-serif;min-height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.mb:hover{border-color:var(--ink)}
+.togg{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-left:auto}
+
+svg.schema{width:100%;height:auto;display:block;background:#fff;border-radius:4px}
+.asym{list-style:none;padding:0;margin:6px 0 0;font-size:13.5px}
+.asym li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
+.asym .ok{color:var(--ok);font-weight:600}
+.asym .no{color:var(--no);font-weight:600}
+.rulesgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:8px}
+.rulegroup{border-left:4px solid var(--line);padding-left:10px}
+.rulegroup b{display:block;font-size:14px;margin-bottom:2px}
+.rulegroup span{display:block;font-size:12.5px;color:var(--mute)}
+.warn{background:var(--warn);border-left:3px solid var(--warnline);padding:10px 12px;font-size:13px;margin:12px 0 0;border-radius:4px}
+.swatches{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0}
+.sw{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--mute)}
+.sw i{width:11px;height:11px;border-radius:50%;display:block}
+
+footer{padding:18px max(3vw,16px) 28px;font-size:13px;color:var(--mute)}
+
+/* schema print sheets (HTML, mm based) */
+.sheet{width:calc(var(--mm)*210);height:calc(var(--mm)*297);background:#fff;color:#151515;position:relative;overflow:hidden;font-size:calc(var(--mm)*3);line-height:1.3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.sTitle{font-weight:700;font-size:calc(var(--mm)*7);margin:0 0 calc(var(--mm)*2)}
+.sSub{font-size:calc(var(--mm)*3);color:#5a5a5a;margin:0 0 calc(var(--mm)*6)}
+.sTab{width:100%;border-collapse:collapse;font-size:calc(var(--mm)*2.9)}
+.sTab th,.sTab td{border-bottom:calc(var(--mm)*0.2) solid #dcdcd6;padding:calc(var(--mm)*1.6) calc(var(--mm)*1.2);text-align:left;vertical-align:top}
+.sTab th{font-size:calc(var(--mm)*2.4);text-transform:uppercase;letter-spacing:.05em;color:#5a5a5a}
+.sTab td.rl{font-weight:700;white-space:nowrap}
+.sTab td.rl em{display:inline-block;width:calc(var(--mm)*3.5);height:calc(var(--mm)*3.5);border-radius:50%;margin-right:calc(var(--mm)*1.5)}
+
+.printroot{display:none}
+@media print{
+  :root{--mm:1mm;color-scheme:light}
+  body{background:#fff}
+  .top,.layout,footer{display:none!important}
+  .printroot{display:block}
+  @page{size:A4 portrait;margin:0}
+  .pagewrap{max-width:none;width:210mm;height:297mm;overflow:hidden;page-break-after:always;break-after:page}
+  .pagewrap:last-child{page-break-after:auto;break-after:auto}
+  .pagewrap svg{width:210mm;height:297mm;border:0;border-radius:0}
+  .sheet{width:210mm;height:297mm;page-break-after:always;break-after:page}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Co-Creating Design Knowledge Graphs Method &#8211; Cards and Schema Toolkit</h1>
+  <details class="lede"><summary>Generate the cards and schema sheet for running a Co-DKG workshop. <span class="more">About the toolkit</span></summary>
+  <p>Participants start from a design problem, name and describe its entities on cards, then link the cards to one another, so that the group builds a knowledge graph of how the parts of the problem relate. Each card carries the entity on the front and its links on the back; the schema sheet sets out the card types, the link types and which links are valid.</p>
+  <p>The toolkit was tested in the Co-DKG pilot, where architecture students and practitioners mapped synergies and trade-offs in sustainable design. See the outcomes in the <a href="https://mahmud-tantoush.github.io/CoDkgPilot/" target="_blank" rel="noopener">Co-DKG Pilot Demonstrator</a>. The method can be adapted to other design research applications: set your own card types, link types, colours and theme in the panel, and everything flows straight onto the cards and the schema sheet. An empty dataset template is included for transcribing the cards into a knowledge graph.</p>
+  <p class="credit">Co-DKG pilot, Manchester School of Architecture. Funded by a Manchester Metropolitan University Research Accelerator Grant. Mahmud Tantoush, project lead. For questions and collaborations, email <a href="mailto:Mahmud.tantoush@mmu.ac.uk">Mahmud.tantoush@mmu.ac.uk</a> · <a href="https://mahmudtantoush.com" target="_blank" rel="noopener">mahmudtantoush.com</a></p>
+  </details>
+</header>
+
+<div class="layout">
+
+  <aside class="panel">
+    <fieldset>
+      <legend>Node types — one card each</legend>
+      <div id="entlist"></div>
+      <button class="addbtn" id="addent">+ add node type</button>
+      <p class="hint" id="entnote"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Link types — up to 5, printed on the back of every card</legend>
+      <div id="rellist"></div>
+      <button class="addbtn" id="addrel">+ add link type</button>
+      <p class="hint" id="relnote"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Session</legend>
+      <div class="field"><label for="theme">Theme</label><input type="text" id="theme" value="Water" placeholder="e.g. Water, Biodiversity"></div>
+      <div class="field"><label for="first">First ID no.</label><input type="number" id="first" value="1" min="1" max="999"></div>
+      <div class="field"><label for="proj">Project</label><input type="text" id="proj" value="Co-DKG Pilot"></div>
+      <div class="field"><label for="cop">Entity cards each</label><input type="number" id="cop" value="6" min="1" max="60"></div>
+    </fieldset>
+
+  </aside>
+
+  <main class="stage">
+    <div class="tabs" role="tablist">
+      <button class="tab-b" id="tab-cards" role="tab" aria-selected="true">Cards</button>
+      <button class="tab-b" id="tab-schema" role="tab" aria-selected="false">Schema &amp; rules</button>
+    </div>
+    <div id="viewCards">
+      <div class="picker" id="picker"></div>
+      <div id="proofs"></div>
+    </div>
+    <div id="viewSchema" hidden></div>
+  </main>
+
+  <aside class="right" aria-label="Print and files">
+    <fieldset>
+      <legend>Print</legend>
+      <button class="go" id="pent">Print node cards</button>
+      <button class="go alt" id="pone">Print the card shown</button>
+      <button class="go alt" id="pschema">Print schema sheet</button>
+      <p class="hint"><b>Single-sided</b>, at 100% with page scaling off. Card IDs are the first three letters of the theme plus a number (e.g. WAT-01), numbered on across all card types so none repeat. Set the first number to carry on from an earlier batch. Node cards print two per A4 sheet. Cut along the dotted line, then fold each card down the middle: INFO on the front, LINKS on the back. Add a node type with an empty name to print blank cards for participants to name. The back lists every link type above as a tick box on each of its six rows.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Files</legend>
+      <button class="go alt" id="cardsvg">Download this card (.svg)</button>
+      <button class="go alt" id="svg">Download schema diagram (.svg)</button>
+      <a class="go alt" id="dataset" download="Co-DKG_dataset_template.zip" href="data:application/zip;base64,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">Download empty dataset template (.zip)</a>
+      <p class="hint">The dataset template is an empty Excel workbook (Entities and Relationships tabs) with a sketches folder for JPEGs, ready to transcribe the cards into a knowledge graph. The card SVG is the same A4 sheet the printer gets (two cards) — edit it and send it back to change the design again.</p>
+    </fieldset>
+  </aside>
+</div>
+
+<footer>© 2026 Co-DKG pilot, Manchester School of Architecture, Manchester Metropolitan University. All rights reserved.</footer>
+
+<div class="printroot" id="printroot"></div>
+
+<script>
+"use strict";
+
+/* ================= colour system ================= */
+const MAXT=20, MAXREL=5;
+function hsl2hex(h,s,l){
+  s/=100; l/=100;
+  const k=n=>(n+h/30)%12;
+  const a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(Math.min(k(n)-3,9-k(n)),1));
+  const to=v=>Math.round(255*v).toString(16).padStart(2,"0");
+  return "#"+to(f(0))+to(f(8))+to(f(4));
+}
+const ENT_PALETTE=Array.from({length:MAXT},(_,i)=>hsl2hex((i*137.508+22)%360,64,38));
+const REL_PALETTE=Array.from({length:MAXT},(_,i)=>hsl2hex((i*137.508+68)%360,52,68));
+function hexHue(hex){
+  const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  if(d<1e-6) return 0;
+  let h;
+  if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4;
+  h*=60; return h<0?h+360:h;
+}
+function hueDist(a,b){const d=Math.abs(a-b)%360;return d>180?360-d:d;}
+function pickColour(pal,used){
+  const uh=used.map(hexHue);
+  let best=null,bestScore=-1;
+  pal.forEach(c=>{
+    if(used.indexOf(c)>=0) return;
+    const h=hexHue(c);
+    const score=uh.length?Math.min.apply(null,uh.map(x=>hueDist(h,x))):360;
+    if(score>bestScore){bestScore=score;best=c;}
+  });
+  return best||pal[used.length%pal.length];
+}
+function ink(hex,f){
+  f=f==null?0.5:f;
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  const to=v=>Math.round(v*f).toString(16).padStart(2,"0");
+  return "#"+to(r)+to(g)+to(b);
+}
+
+/* ================= state ================= */
+let seq=1; const nid=()=>seq++;
+
+/* [name, short question (max 30), colour, card-ID code, labelled rows on the node card]
+   A row is [label, tick options] — tick options print inside the box. */
+const DEFAULT_ROWS=[["CONTEXT"],["CHALLENGE"],["WHEN USED"],["WEB LINKS"]];
+/* [name, description, examples, colour, extras]
+   extras.preset : names pre-printed in "Name it", one per card (cycled)
+   extras.ticks  : tick options printed on the card
+   extras.field  : an extra labelled line on the card */
+const ENT_SEED=[
+  ["Design Measure","A design action","Retrofit insulation, passive cooling, timber frame, reuse","#a0522d",{}],
+  ["Goal/Ambition","Towards a positive outcome","Net zero, low embodied carbon, overheating resilience, biodiversity","#2e7d4f",{}],
+  ["Typology","A building or place type","Terraced retrofit, mid-rise infill, high-rise housing, school, street and public realm","#3a3a3a",{}],
+  ["Precedent","A built example used as evidence","Named projects, case studies, schemes visited","#6b4fa0",{}],
+  ["Evidence","What supports a claim","Publication, knowledge source, anecdotal, lessons learnt","#0f6e78",{}],
+  ["Barrier","What blocks a measure and how","Insurers: no warranty for reuse","#b3261e",{}],
+  ["Enabler","What and who helps a measure happen","Council: retrofit grant, planning support","#1f5fad",{}],
+  ["","","","#c58a00",{}]   /* blank card: participants define the type and its description */
+];
+/* [name, card-ID code, colour (pastel; printed title uses a darker ink)]
+   Five relationship types. Whether a link helps or hinders is ticked on the
+   card itself (supports / goes against / neutral), so synergies and
+   trade-offs share one card type. */
+/* [name, card-ID code, colour, description] */
+const REL_SEED=[
+  ["positive impact","POS","#2e7d4f","Helps, reinforces or supports the other card: a synergy"],
+  ["negative impact","NEG","#c0392b","Hinders, blocks or competes with the other card: a trade-off"],
+  ["applies to","APP","#1f5fad","Where or to what this card applies, e.g. a building or place type"],
+  ["evidenced by","EVI","#0f6e78","A built precedent or a source that shows the claim"]
+];
+
+const RULE_SEED={
+  /* the sign of a link is now its type: positive impact (synergy) or negative impact (trade-off) */
+  "positive impact":[["Design Measure","Design Measure"],["Design Measure","Goal/Ambition"],["Goal/Ambition","Goal/Ambition"],
+             ["Enabler","Design Measure"],["Enabler","Goal/Ambition"],["Design Measure","Barrier"],["Design Measure","Enabler"]],
+  "negative impact":[["Design Measure","Design Measure"],["Design Measure","Goal/Ambition"],["Goal/Ambition","Goal/Ambition"],
+             ["Barrier","Design Measure"],["Barrier","Goal/Ambition"],["Design Measure","Barrier"]],
+  "applies to":[["Design Measure","Typology"],["Goal/Ambition","Typology"],["Precedent","Typology"],
+             ["Barrier","Typology"],["Enabler","Typology"]],
+  "evidenced by":[["Design Measure","Precedent"],["Design Measure","Evidence"],["Goal/Ambition","Precedent"],["Goal/Ambition","Evidence"],
+             ["Precedent","Evidence"],["Barrier","Evidence"],["Enabler","Evidence"],["Typology","Precedent"]]
+};
+
+let ents=ENT_SEED.map((s,i)=>Object.assign({id:nid(),name:s[0],ask:"",eg:s[2],colour:s[3]||ENT_PALETTE[i]},s[4]||{}));
+let rels=REL_SEED.map((s,i)=>({id:nid(),name:s[0],code:s[1],colour:s[2]||REL_PALETTE[i],desc:s[3]||""}));
+let rules={};
+(function seedRules(){
+  const byName={}; ents.forEach(e=>byName[e.name]=e.id);
+  rels.forEach(r=>{
+    rules[r.id]={};
+    (RULE_SEED[r.name]||[]).forEach(p=>{
+      const a=byName[p[0]],b=byName[p[1]];
+      if(a&&b) rules[r.id][a+"|"+b]=true;
+    });
+  });
+})();
+
+let sel={kind:"entity",i:0};
+let schemaRel=0;
+let showBlocked=false;
+let view="cards";
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const code=s=>String(s).toUpperCase().replace(/[^A-Z]/g,"").slice(0,3)||"XXX";
+/* card code = first three letters of the type name; if two types share them
+   (e.g. Design Principle / Design Tactic), use first letter + next word's first two */
+function altCode(s){const w=String(s).toUpperCase().replace(/[^A-Z ]/g," ").split(/\s+/).filter(Boolean);return w.length>1?(w[0][0]+w[1].slice(0,2)):code(s);}
+const tcode=o=>{
+  if(o.code) return o.code;
+  if(!String(o.name||"").trim()) return "NEW";
+  const c=code(o.name);
+  const clash=(typeof ents!=="undefined"?ents:[]).some(e=>e!==o&&String(e.name||"").trim()&&code(e.name)===c);
+  return clash?altCode(o.name):c;
+};
+const sid=()=>"v2";
+const proj=()=>$("#proj").value.trim()||"Co-DKG Pilot";
+const themeCode=()=>{const t=$("#theme").value.toUpperCase().replace(/[^A-Z]/g,"");return (t.slice(0,3)||"THM");};
+const firstNo=()=>Math.max(1,parseInt($("#first").value,10)||1);
+const perType=e=>{const m=Math.max(copies(),((e&&e.preset)||[]).filter(Boolean).length);return Math.ceil(m/2)*2;};
+/* card numbers run on across the card types, so every ID in a print run is unique */
+const idNo=(e,n)=>{let b=0;for(const x of ents){if(x===e)break;b+=perType(x);}return firstNo()-1+b+n;};
+const copies=()=>Math.max(1,Math.min(60,parseInt($("#cop").value,10)||1));
+const mm=n=>"calc(var(--mm)*"+n+")";
+const entById=id=>ents.find(e=>e.id===id);
+const relById=id=>rels.find(r=>r.id===id);
+const allowed=(rid,a,b)=>!!(rules[rid]&&rules[rid][a+"|"+b]);
+function setRule(rid,a,b,on){
+  rules[rid]=rules[rid]||{};
+  if(on) rules[rid][a+"|"+b]=true; else delete rules[rid][a+"|"+b];
+}
+function triples(rid){
+  const out=[];
+  Object.keys(rules[rid]||{}).forEach(k=>{
+    const p=k.split("|"), a=entById(+p[0]), b=entById(+p[1]);
+    if(a&&b) out.push({a:a,b:b});
+  });
+  return out;
+}
+
+/* =========================================================================
+   CARD ARTWORK — 1 user unit = 1 mm. Each A4 page (210 x 297) carries TWO
+   cards of the same type, one above the other: cut along the middle
+   (y = 148.5) to separate them.
+     Node card     210 x 148.5, folds DOWN THE MIDDLE (x = 105) into a
+                   105 x 148.5 portrait card: information on the front,
+                   context & reference on the back.
+     Relationship  210 x 148.5, folds ACROSS (y = 74.25) into a long
+                   210 x 74 strip: direction on the front, sketch on the
+                   back (rotated so it reads upright once folded).
+   Boundaries are grey; colour is used only for the card-type text.
+   ========================================================================= */
+const GREY="#8F8C83";
+const CARD_CSS =
+ '.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}'+
+ '.ttl{font-weight:700;letter-spacing:-0.05px;text-transform:uppercase}'+
+ '.ask{font-size:4.1px;font-style:italic;font-weight:500}'+
+ '.tag{font-size:3.7px;font-weight:700;letter-spacing:0.45px;fill:#FFFFFF}'+
+ '.cid{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:3px;fill:#6B6A63}'+
+ '.lbl{font-size:3.3px;font-weight:700;fill:#55544D;letter-spacing:0.2px}'+
+ '.ptitle{font-size:2.6px;font-weight:600;fill:#8A877E;letter-spacing:0.15px}'+
+ '.proj{font-size:3.1px;font-weight:700;fill:#55544D;letter-spacing:0.2px}'+
+ '.note{font-size:2.8px;font-style:italic;fill:#55544D}'+
+ '.hint2{font-size:3px;font-style:italic;fill:#7A786F}'+
+ '.mini{font-size:2.9px;font-weight:700;fill:#6B6A63;letter-spacing:0.1px}'+
+ '.tick{font-size:3.6px;fill:#1A1A18;white-space:pre}'+
+ '.endl{font-size:3px;font-weight:700;fill:#3A3A36;letter-spacing:0.15px}'+
+ '.tri{font-size:2.5px;font-weight:700;fill:#6B6A63;letter-spacing:0.1px}'+
+ '.foot{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:2.6px;fill:#A5A298}'+
+ '.rule{stroke:#C4C1B6;stroke-width:0.25;fill:none}'+
+ '.ruleH{stroke:#1A1A18;stroke-width:0.5;fill:none}'+
+ '.boxline{stroke:#B9B6AA;stroke-width:0.3;fill:none}'+
+ '.crease{stroke:#1f5fad;stroke-width:0.35;stroke-dasharray:2.5 2;fill:none}'+
+ '.cut{stroke:#1A1A18;stroke-width:0.3;stroke-dasharray:1 1.4;fill:none}'+
+ '.cguide{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:2.8px;fill:#1f5fad}'+
+ '.cutt{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:2.8px;fill:#1A1A18}';
+
+function svgDoc(inner,label){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm" '+
+         'role="img" aria-label="'+esc(label)+'"><style>'+CARD_CSS+'</style>'+
+         '<rect x="0" y="0" width="210" height="297" fill="#FFFFFF"/>'+inner+'</svg>';
+}
+function T(x,y,cls,txt,anchor,fill,size){
+  return '<text class="ui '+cls+'" x="'+x+'" y="'+y+'"'+
+    (anchor?' text-anchor="'+anchor+'"':'')+(fill?' fill="'+fill+'"':'')+
+    (size?' style="font-size:'+size.toFixed(2)+'px"':'')+'>'+txt+'</text>';
+}
+function L(x1,y,x2,cls){return '<line class="'+cls+'" x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/>';}
+function B(x,y,w,h){return '<rect class="boxline" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';}
+function FR(x,y,w,h,col){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+(col||GREY)+'" stroke-width="'+(col?1.4:1)+'" rx="1.5"/>';}
+/* big black panel tag, e.g. INFORMATION / RELATIONSHIP */
+function TAG(x,y,txt){
+  const w=txt.length*2.75+6;
+  return '<rect x="'+x+'" y="'+y+'" width="'+w.toFixed(1)+'" height="6.6" rx="1" fill="#1A1A18"/>'+T(x+3,y+4.75,"tag",txt);
+}
+/* fit a title into a width (uppercase system sans bold ~0.68 em per glyph) */
+const fitTitle=(s,w,max)=>Math.min(max,w/(Math.max(4,String(s).length)*0.68));
+/* readable text colour from a type colour (pastels are darkened) */
+function textCol(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return (0.299*r+0.587*g+0.114*b)/255>0.55 ? ink(hex,.55) : hex;
+}
+const TICK="&#9744;", DASH="&#8212;";
+/* pin point: solid ring on the face, faint dashed ring where the pin comes through */
+function PIN(x,y,ghost){
+  return ghost
+    ? '<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="none" stroke="#C4C1B6" stroke-width="0.3" stroke-dasharray="0.8 0.6"/>'
+    : '<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="#FFFFFF" stroke="#55544D" stroke-width="0.45"/><circle cx="'+x+'" cy="'+y+'" r="0.55" fill="#55544D"/>';
+}
+function writeLines(x1,x2,y0,y1,step){let s="";for(let y=y0;y<=y1+0.01;y+=step)s+=L(x1,+y.toFixed(2),x2,"rule");return s;}
+
+/* ---------------- NODE CARD (half A4, local y 0..148.5) ----------------
+   Folds down the middle (x = 105). INFORMATION is the main page, on the
+   RIGHT; NOTES / SKETCH + references is the back page, on the LEFT. Both
+   pages carry the same header so the card reads the same either side.
+   Leave the type name empty for a blank card participants can name. */
+const projTitle=()=>"TITLE: "+esc(proj());
+function cardHeader(x0,x1,e,k){
+  /* card ID field, used on both pages */
+  let g="";
+  g+=T(x0,24,"lbl","CARD ID:");
+  g+=B(x0+17,19.6,40,6);
+  g+=T(x0+19,23.9,"cid",esc(k));
+  return g;
+}
+/* card ID, pushed to the top right of a page; the label sits to its left */
+function idField(xR,k,label){
+  let g="";
+  g+=B(xR-26,10.3,26,6.4);
+  g+=T(xR-13,15.1,"cid",esc(k),"middle","#1A1A18",4.4);
+  g+=T(xR-28,14.8,"lbl",label||"CARD ID","end");
+  return g;
+}
+/* lay the link-type tick boxes out over (at most) two lines, shrinking the type if needed */
+function tickFlow(names,x0,x1,y,step){
+  let fs=3.1, lines;
+  const wOf=(t,f)=>(t.length+2.4)*f*0.5;
+  for(;;){
+    lines=[[]]; let x=x0;
+    names.forEach(t=>{
+      const w=wOf(t,fs);
+      if(x+w>x1 && lines[lines.length-1].length){lines.push([]);x=x0;}
+      lines[lines.length-1].push({t:t,x:x}); x+=w+2.6;
+    });
+    if(lines.length<=2||fs<=2.4) break;
+    fs-=0.1;
+  }
+  let g="";
+  lines.slice(0,2).forEach((ln,li)=>ln.forEach(it=>{g+=T(+it.x.toFixed(2),+(y+li*step).toFixed(2),"tick",TICK+" "+esc(it.t),null,null,fs);}));
+  return g;
+}
+function nodeCardG(e,n){
+  const blank=!String(e.name||"").trim();
+  const c=e.colour, k=themeCode()+"-"+String(idNo(e,n)).padStart(2,"0");
+  const typeName=blank?"":esc(e.name).toUpperCase();
+  let g="";
+
+  /* -------- FRONT: INFO (right-hand page, x 105..210) -------- */
+  const X0=115,X1=200;
+  g+=FR(111,6,93,136.5,c);
+  g+=TAG(X0,10,"INFO");
+  g+=idField(X1,k);
+  if(blank){
+    g+=T(X0,27,"lbl","DEFINE TYPE:");
+    g+=L(X0+24,27.5,X1,"ruleH");
+    g+=L(X0,35.6,X1,"rule");
+  }else{
+    g+=T(X0,27.6,"ttl",typeName,null,"#1A1A18",fitTitle(e.name,85,7.6));
+    if(e.eg) g+=T(X0,33.2,"hint2","e.g. "+esc(e.eg),null,null,Math.min(3,85/((String(e.eg).length+5)*0.47)));
+    g+='<line x1="'+X0+'" y1="35.6" x2="'+X1+'" y2="35.6" stroke="#1A1A18" stroke-width="0.4"/>';
+  }
+  g+=T(X0,42,"lbl","NAME IT");
+  const pre=(e.preset||[]).filter(Boolean);
+  if(pre.length){
+    const nm=pre[(n-1)%pre.length];
+    g+=T(X0,49.2,"ttl",esc(nm).toUpperCase(),null,"#1A1A18",fitTitle(nm,85,5.2));
+  }
+  g+=L(X0,50.6,X1,"ruleH");
+  let dy=57;
+  if(e.ticks&&e.ticks.length){
+    g+=T(X0,dy,"tick",e.ticks.map(t=>TICK+" "+esc(t)).join("     "));
+    dy+=7;
+  }
+  if(e.field){
+    g+=T(X0,dy,"lbl",esc(e.field)+":");
+    g+=L(X0+String(e.field).length*2.35+3,dy+0.5,X1,"rule");
+    dy+=7.5;
+  }
+  g+=T(X0,dy,"lbl","DESCRIBE IT");
+  g+=T(X1,dy,"hint2","in a sentence or two","end");
+  g+=L(X0,dy+7.5,X1,"rule");
+  g+=L(X0,dy+14,X1,"rule");
+  g+=T(X0,dy+21.5,"lbl","SKETCH AND ADDITIONAL NOTES");
+  g+=B(X0,dy+24,85,136-dy-21.5);
+  g+='<rect x="'+(X0+0.6)+'" y="133.2" width="83.8" height="4.2" rx="0.6" fill="#F2F1EC"/>';
+  g+=T(X0+42.5,136.1,"note","Need more room? Use the inside of the card for notes and sketches.","middle","#3A3A36",2.35);
+  g+=T(X0,141.4,"ptitle",projTitle());
+  g+=T(X1,141.4,"ptitle","FLIP OVER FOR LINKS &#8594;","end",textCol(c));
+
+  /* -------- BACK: LINKS (left-hand page, x 0..105) -------- */
+  const Y0=10,Y1=95;
+  g+=FR(6,6,93,136.5,c);
+  g+=TAG(Y0,10,"LINKS");
+  g+=idField(Y1,k,"THIS CARD");
+  g+=T(Y0,22.2,"lbl","2 TO 6 LINKS &#183; IMPORTANT LINKS ONLY",null,null,3.2);
+  g+=T(Y0,25.6,"hint2","Only links you have identified. Rows 1 and 2 are required.",null,null,2.75);
+  const types=relTypeNames().slice(0,MAXREL);
+  const RY=28.2, RH=18.6;
+  g+=L(Y0,27.4,Y1,"ruleH");
+  for(let i=0;i<6;i++){
+    const ry=RY+i*RH, req=i<2;
+    g+=T(Y0,+(ry+5.2).toFixed(2),"mini",String(i+1),null,req?textCol(c):"#B9B6AA",3.4);
+    g+=B(Y0+3.6,+(ry+0.9).toFixed(2),19,6.4);
+    g+=T(Y0+4.6,+(ry+2.9).toFixed(2),"ptitle","TO CARD ID",null,null,1.9);
+    g+=tickFlow(types,Y0+25.4,Y1,ry+3.6,3.3);
+    g+=T(Y0+3.6,+(ry+10.2).toFixed(2),"mini","EXPLAIN WHY THIS LINK EXISTS, AND ANY CONSIDERATIONS",null,"#55544D",2.2);
+    g+=L(Y0+3.6,+(ry+14.1).toFixed(2),Y1,"rule");
+    g+=L(Y0+3.6,+(ry+18.3).toFixed(2),Y1,i===5?"ruleH":"boxline");
+  }
+
+  /* -------- fold guide -------- */
+  g+='<line class="crease" x1="105" y1="2" x2="105" y2="146.5"/>';
+  g+=T(106.4,146.2,"cguide","fold");
+  return g;
+}
+
+function relTypeNames(){return rels.map(r=>String(r.name||"").trim()).filter(Boolean);}
+
+/* one A4 page: cards stacked, cut between them */
+function pageSVG(cards,h,label){
+  let inner="";
+  cards.forEach((c,i)=>{inner+='<g transform="translate(0 '+(i*h)+')">'+c+'</g>';});
+  for(let i=1;i<cards.length;i++){
+    const y=i*h;
+    inner+='<line class="cut" x1="0" y1="'+y+'" x2="210" y2="'+y+'"/>'+
+           '<rect x="88" y="'+(y-1.9)+'" width="34" height="3.8" fill="#FFFFFF"/>'+
+           T(105,y+1,"cutt","&#9986; cut here","middle");
+  }
+  return svgDoc(inner,label);
+}
+function nodeCardSVG(e,n){return pageSVG([nodeCardG(e,n),nodeCardG(e,n+1)],148.5,(e.name||"Blank")+" node cards");}
+
+function currentCardSVG(n){
+  n=n||1;
+  return nodeCardSVG(ents[sel.i]||ents[0],n);
+}
+
+/* =========================================================================
+   SCHEMA DIAGRAM — Neo4j style: filled node circles, directed arrows, and
+   the relationship type written on every arrow in a pill. Arrows between the
+   same ordered pair are bundled into one line carrying a stacked label, which
+   is what keeps the all-relationships view readable.
+   ========================================================================= */
+const RN=62;                              /* node circle radius */
+const f1=v=>v.toFixed(1);
+const relType=s=>String(s).toUpperCase();
+const DASHES=["","9 6","2.5 4","12 4 3 4"];
+const relDash=r=>{const i=rels.indexOf(r);return i>0?DASHES[i%DASHES.length]:"";};
+
+/* ring order for the schema: neighbours on the ring are the most-linked pairs */
+const RING=["Goal/Ambition","Typology","Precedent","Barrier","Enabler"];
+/* the most-connected type sits in the centre (hub); the rest go round it,
+   leaving the top free for the hub's own loop */
+/* fixed positions for the default card set: barriers and enablers on the left,
+   measures in the middle, goals on the right, evidence and typology below */
+const FIXED={"Barrier":[230,200,Math.PI],"Enabler":[230,520,Math.PI],"Design Measure":[640,360,-Math.PI/2],
+             "Goal/Ambition":[1050,360,0],"Precedent":[330,790,Math.PI/2],"Evidence":[640,900,Math.PI/2],"Typology":[950,790,Math.PI/2]};
+function layout(){
+  const named=ents.filter(e=>String(e.name||"").trim());
+  if(named.length&&named.every(e=>FIXED[e.name])){
+    const pts=named.map(e=>({e:e,x:FIXED[e.name][0],y:FIXED[e.name][1]+30,a:FIXED[e.name][2]}));
+    return {pts:pts,W:1290,ringH:1060,cx:645,cy:530,R:0};
+  }
+  const deg={}; named.forEach(e=>deg[e.id]=0);
+  rels.forEach(r=>triples(r.id).forEach(t=>{if(t.a.id!==t.b.id){deg[t.a.id]=(deg[t.a.id]||0)+1;deg[t.b.id]=(deg[t.b.id]||0)+1;}}));
+  const hub=named.slice().sort((a,b)=>deg[b.id]-deg[a.id])[0];
+  const ring=named.filter(e=>e!==hub).sort((a,b)=>{const ia=RING.indexOf(a.name),ib=RING.indexOf(b.name);return (ia<0?99:ia)-(ib<0?99:ib);});
+  const m=Math.max(1,ring.length);
+  const R=Math.max(340,Math.min(440,220+m*30));
+  const W=2*(R+RN+110), cx=W/2, cy=W/2+20;
+  const pts=ring.map((e,i)=>{
+    const a=-Math.PI/2+(i+0.5)*2*Math.PI/m;
+    return {e:e,x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),a:a};
+  });
+  if(hub) pts.push({e:hub,x:cx,y:cy,a:-Math.PI/2,hub:true});
+  return {pts:pts,W:W,ringH:W+40,cx:cx,cy:cy,R:R};
+}
+function wrapQ(t,max){const w=String(t||"").split(" "),o=[];let l="";w.forEach(x=>{if((l+" "+x).trim().length>max&&l){o.push(l);l=x}else l=(l+" "+x).trim()});if(l)o.push(l);return o.slice(0,4);}
+function nodeText(p,fs){
+  const q=wrapQ(p.e.ask,18), qs=8, total=fs+(q.length?4+q.length*(qs+2):0);
+  let y=p.y-total/2+fs*0.8;
+  let s='<text x="'+f1(p.x)+'" y="'+f1(y)+'" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="'+fs+'" font-weight="700" fill="#FFFFFF">'+esc(p.e.name)+'</text>';
+  y+=4;
+  q.forEach(l=>{y+=qs+2;s+='<text x="'+f1(p.x)+'" y="'+f1(y)+'" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="'+qs+'" font-style="italic" fill="#FFFFFF" fill-opacity="0.92">'+esc(l)+'</text>';});
+  return s;
+}
+function capFont(name){
+  const maxW=2*RN*0.80;
+  let fs=14;
+  while(fs>7 && name.length*fs*0.55>maxW) fs-=0.5;
+  return fs;
+}
+function pill(cx,cy,lines){
+  /* long names such as "APPLIES TO / EVIDENCED BY" break onto two lines */
+  lines=[].concat.apply([],lines.map(l=>l.t.length>14&&l.t.indexOf(" / ")>0
+    ? [{t:l.t.split(" / ")[0]+" /",c:l.c},{t:l.t.split(" / ").slice(1).join(" / "),c:l.c}] : [l]));
+  const fs=13, lh=fs+5;
+  const w=Math.max.apply(null,lines.map(l=>l.t.length))*fs*0.62+26;
+  const h=lines.length*lh+10;
+  let s='<rect x="'+f1(cx-w/2)+'" y="'+f1(cy-h/2)+'" width="'+f1(w)+'" height="'+f1(h)+
+        '" rx="8" fill="#FFFFFF" stroke="'+lines[0].c+'" stroke-width="1.4"/>';
+  lines.forEach((l,i)=>{
+    const y=cy-h/2+5+lh*0.5+i*lh+fs*0.36;
+    s+='<text x="'+f1(cx)+'" y="'+f1(y)+'" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" '+
+       'font-size="'+fs+'" font-weight="700" letter-spacing="0.3" fill="'+l.c+'">'+esc(l.t)+'</text>';
+  });
+  return s;
+}
+let LBL=0, PLACED=[];
+function edgeText(x,y,rs){
+  return '<text x="'+f1(x)+'" y="'+f1(y)+'" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12" font-weight="700" '+
+    'fill="'+ink(rs[0].colour,.6)+'" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+esc(rs.map(r=>r.name).join(" · "))+'</text>';
+}
+/* choose a spot along the line that keeps clear of labels already placed */
+function pickSpot(s,c,t,flip){
+  const bz=f=>[(1-f)*(1-f)*s[0]+2*(1-f)*f*c[0]+f*f*t[0],(1-f)*(1-f)*s[1]+2*(1-f)*f*c[1]+f*f*t[1]];
+  const cands=[0.36,0.5,0.26,0.62,0.44,0.7,0.2];
+  let best=cands[0],bestD=-1;
+  for(const f of cands){
+    const q=bz(f);
+    const d=PLACED.length?Math.min.apply(null,PLACED.map(o=>Math.hypot(o[0]-q[0],o[1]-q[1]))):1e9;
+    if(d>85){best=f;bestD=d;break;}
+    if(d>bestD){best=f;bestD=d;}
+  }
+  PLACED.push(bz(best));
+  return Math.round((flip?1-best:best)*100);
+}
+/* "applies to / evidenced by" is labelled by what it points at:
+   "evidenced by" towards Precedent / Evidence cards, "applies to" otherwise */
+function relLabel(r,target){
+  const parts=String(r.name).split(" / ");
+  if(parts.length<2) return r.name;
+  return /evidence|precedent/i.test(target&&target.name||"")?parts[1]:parts[0];
+}
+function lineLabel(s,c,t,rs,target){
+  const flip=t[0]<s[0];                      /* keep text upright */
+  const a=flip?t:s, b=flip?s:t, id="lbl"+(LBL++);
+  /* shift the label off the line, to the side away from its curve */
+  return '<path id="'+id+'" d="M'+f1(a[0])+','+f1(a[1])+' Q'+f1(c[0])+','+f1(c[1])+' '+f1(b[0])+','+f1(b[1])+'" fill="none" stroke="none"/>'+
+    '<text font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12" font-weight="700" fill="'+ink(rs[0].colour,.6)+'" dy="-5" '+
+    'stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+
+    '<textPath href="#'+id+'" startOffset="'+pickSpot(s,c,t,flip)+'%" text-anchor="middle">'+esc(rs.map(r=>relLabel(r,target)).join(" · "))+'</textPath></text>';
+}
+/* key to the relationship lines (labels are left off the lines in the all-relationships view) */
+function legend(){
+  let y=56, h='';
+  rels.forEach(r=>{
+    if(!String(r.name||"").trim()) return;
+    const d=relDash(r);
+    h+='<line x1="18" y1="'+y+'" x2="70" y2="'+y+'" stroke="'+r.colour+'" stroke-width="3"'+(d?' stroke-dasharray="'+d+'"':'')+'/>'+
+       '<path d="M66,'+(y-4.5)+' L75,'+y+' L66,'+(y+4.5)+' z" fill="'+r.colour+'"/>'+
+       '<text x="84" y="'+(y+5)+'" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="15" font-weight="700" fill="'+ink(r.colour,.6)+'">'+esc(relType(r.name))+'</text>';
+    y+=28;
+  });
+  return h;
+}
+function buildSVG(){
+  PLACED=[];
+  const Lo=layout(), pts=Lo.pts;
+  const pos={}; pts.forEach(p=>pos[p.e.id]=p);
+  const single = schemaRel!==0 ? relById(schemaRel) : null;
+  const list = single?[single]:rels;
+
+  /* bundle by ordered pair */
+  const groups={}, order=[];
+  list.forEach(r=>triples(r.id).forEach(t=>{
+    const k=t.a.id+"|"+t.b.id;
+    if(!groups[k]){groups[k]={a:t.a,b:t.b,rels:[],self:t.a.id===t.b.id};order.push(k);}
+    groups[k].rels.push(r);
+  }));
+
+  const blocked=[];
+  if(single&&showBlocked){
+    triples(single.id).forEach(t=>{
+      if(t.a.id!==t.b.id && !allowed(single.id,t.b.id,t.a.id)) blocked.push({a:t.b,b:t.a});
+    });
+  }
+
+  const H=Lo.ringH;
+  let g="", marks="", pills="";
+
+  /* blocked reverse directions, underneath everything */
+  blocked.forEach(e=>{
+    const p=pos[e.a.id],q=pos[e.b.id]; if(!p||!q) return;
+    const dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+    const s=[p.x+ux*RN,p.y+uy*RN], t=[q.x-ux*RN,q.y-uy*RN];
+    const mx=(s[0]+t[0])/2+(-uy)*38, my=(s[1]+t[1])/2+(ux)*38;
+    g+='<path d="M'+f1(s[0])+','+f1(s[1])+' Q'+f1(mx)+','+f1(my)+' '+f1(t[0])+','+f1(t[1])+
+       '" fill="none" stroke="#C0392B" stroke-width="1.4" stroke-dasharray="5 4" opacity=".65"/>';
+    const lx=0.25*s[0]+0.5*mx+0.25*t[0], ly=0.25*s[1]+0.5*my+0.25*t[1];
+    marks+='<circle cx="'+f1(lx)+'" cy="'+f1(ly)+'" r="9.5" fill="#fff" stroke="#C0392B" stroke-width="1.4"/>'+
+       '<path d="M'+f1(lx-4)+','+f1(ly-4)+'L'+f1(lx+4)+','+f1(ly+4)+
+       'M'+f1(lx+4)+','+f1(ly-4)+'L'+f1(lx-4)+','+f1(ly+4)+'" stroke="#C0392B" stroke-width="1.7" fill="none"/>';
+  });
+
+  /* relationships */
+  order.forEach(k=>{
+    const e=groups[k], p=pos[e.a.id], q=pos[e.b.id];
+    if(!p||!q) return;
+    const lines=e.rels.map(r=>({t:relType(r.name),c:ink(r.colour,.5)}));
+    const stroke = e.rels.length===1 ? e.rels[0].colour : "#A9A89F";
+
+    if(e.self){
+      const a1=p.a-0.62, a2=p.a+0.62;
+      const s=[p.x+RN*Math.cos(a1), p.y+RN*Math.sin(a1)];
+      const t=[p.x+RN*Math.cos(a2), p.y+RN*Math.sin(a2)];
+      const c1=[p.x+(RN+92)*Math.cos(a1-0.30), p.y+(RN+92)*Math.sin(a1-0.30)];
+      const c2=[p.x+(RN+92)*Math.cos(a2+0.30), p.y+(RN+92)*Math.sin(a2+0.30)];
+      g+='<path d="M'+f1(s[0])+','+f1(s[1])+' C'+f1(c1[0])+','+f1(c1[1])+' '+f1(c2[0])+','+f1(c2[1])+
+         ' '+f1(t[0])+','+f1(t[1])+'" fill="none" stroke="'+stroke+'" stroke-width="2.6"'+(relDash(e.rels[0])?' stroke-dasharray="'+relDash(e.rels[0])+'"':'')+' marker-end="url(#ah)"/>';
+      const ax=p.x+(RN+78)*Math.cos(p.a), ay=p.y+(RN+78)*Math.sin(p.a);
+      const lx=p.x+(RN+66)*Math.cos(p.a)+(Math.cos(p.a)>0.5?18:0), ly=p.y+(RN+52)*Math.sin(p.a)+4;
+      PLACED.push([lx,ly]);
+      pills+=edgeText(lx,ly,e.rels);
+      return;
+    }
+    const dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+    const s=[p.x+ux*RN,p.y+uy*RN], t=[q.x-ux*RN,q.y-uy*RN];
+    let bow=groups[e.b.id+"|"+e.a.id]?44:0;
+    /* bend round any node the straight line would cut through */
+    if(!bow) pts.forEach(o=>{
+      if(o===p||o===q) return;
+      const wx=o.x-s[0], wy=o.y-s[1], L2=(t[0]-s[0])**2+(t[1]-s[1])**2||1;
+      const u=Math.max(0,Math.min(1,(wx*(t[0]-s[0])+wy*(t[1]-s[1]))/L2));
+      const px=s[0]+u*(t[0]-s[0]), py=s[1]+u*(t[1]-s[1]);
+      const d=Math.hypot(o.x-px,o.y-py);
+      if(d<RN+22){const side=((t[0]-s[0])*wy-(t[1]-s[1])*wx)>0?-1:1;bow=side*(RN+60-d)*2.7;}
+    });
+    let mx=(s[0]+t[0])/2+(-uy)*bow, my=(s[1]+t[1])/2+(ux)*bow;
+    const dsh=e.rels.length===1?relDash(e.rels[0]):"";
+    g+='<path d="M'+f1(s[0])+','+f1(s[1])+' Q'+f1(mx)+','+f1(my)+' '+f1(t[0])+','+f1(t[1])+
+       '" fill="none" stroke="'+stroke+'" stroke-width="2.6"'+(dsh?' stroke-dasharray="'+dsh+'"':'')+' marker-end="url(#ah)"/>';
+    /* label runs along the line, kept upright, with a white halo */
+    pills+=lineLabel(s,[mx,my],t,e.rels,e.b);
+  });
+
+  /* node circles — filled, white caption inside */
+  let nodes="";
+  pts.forEach(p=>{
+    const fs=capFont(p.e.name);
+    nodes+='<g><circle cx="'+f1(p.x)+'" cy="'+f1(p.y)+'" r="'+RN+'" fill="'+p.e.colour+
+      '" stroke="'+ink(p.e.colour,.72)+'" stroke-width="2"/>'+
+      nodeText(p,fs)+'</g>';
+  });
+
+  const n=single?triples(single.id).length:order.reduce((s,k)=>s+groups[k].rels.length,0);
+  const cap = single
+    ? relType(single.name)+" \u2014 "+n+" valid pairing"+(n===1?"":"s")+(blocked.length?", "+blocked.length+" blocked reverse":"")
+    : n+" valid pairings across "+rels.length+" relationship types and "+ents.filter(e=>String(e.name||"").trim()).length+" node labels";
+
+  return '<svg class="schema" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+Lo.W+' '+H+'" role="img" aria-label="Knowledge graph schema diagram">'+
+    '<defs><marker id="ah" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">'+
+    '<path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>'+
+    '<rect width="'+Lo.W+'" height="'+H+'" fill="#ffffff"/>'+
+    g+marks+nodes+pills+legend()+
+    '<text x="18" y="26" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#6B6A63">'+esc(cap)+'</text>'+
+    '<text x="18" y="'+(H-12)+'" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="11" fill="#B9B6AA">'+esc(proj())+' schema</text>'+
+    '</svg>';
+}
+
+/* ================= schema view ================= */
+function renderSchema(){
+  const single = schemaRel!==0 ? relById(schemaRel) : null;
+  let h="";
+
+  h+='<div class="picker" id="spick">';
+  h+='<button class="chip" style="--c:#6B6A63" data-r="0" aria-pressed="'+(schemaRel===0)+'">All relationships</button>';
+  rels.forEach(r=>{h+='<button class="chip" style="--c:'+r.colour+'" data-r="'+r.id+'" aria-pressed="'+(schemaRel===r.id)+'">'+esc(r.name)+'</button>';});
+  h+='</div>';
+
+  h+='<div class="card2"><h3>Schema diagram</h3>'+
+     '<p style="font-size:.88rem;color:var(--soft)">Node types are outlined in their bright colour; relationships are drawn in their pastel. '+
+     'Arrows run source to target. Pick one relationship to label its arrows and reveal the reverse directions the rules block.</p>'+
+     '<div id="svgholder">'+buildSVG()+'</div>'+
+     '<div class="minibtns"><label class="togg"><input type="checkbox" id="sb" '+(showBlocked?"checked":"")+'> show blocked reverse directions</label></div></div>';
+
+  if(single){
+    h+='<div class="card2"><h3>Rules &#8212; '+esc(single.name)+'</h3>'+
+       '<p style="font-size:.88rem;color:var(--soft)">Tick a cell to allow <b>row</b> '+esc(single.name)+' <b>column</b>. '+
+       'Leaving the mirrored cell unticked is what makes the relationship one-way. Dashed cells are a type related to itself.</p>'+
+       '<div class="mxscroll"><table class="mx"><thead><tr><th class="corner">Source &#8595; &nbsp; Target &#8594;</th>';
+    ents.forEach(t=>{h+='<th class="vt" style="--c:'+t.colour+'"><span>'+esc(t.name)+'</span></th>';});
+    h+='</tr></thead><tbody>';
+    ents.forEach(s=>{
+      h+='<tr><th style="--c:'+s.colour+'">'+esc(s.name)+'</th>';
+      ents.forEach(t=>{
+        const on=allowed(single.id,s.id,t.id);
+        h+='<td class="'+(s.id===t.id?"diag":"")+'"><label><input type="checkbox" data-s="'+s.id+'" data-t="'+t.id+'" '+(on?"checked":"")+
+           ' aria-label="'+esc(s.name)+' '+esc(single.name)+' '+esc(t.name)+'"><span></span></label></td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table></div>'+
+       '<div class="minibtns"><button class="mb" data-a="clear">Clear</button>'+
+       '<button class="mb" data-a="mirror">Make symmetric</button>'+
+       '<button class="mb" data-a="flip">Reverse all directions</button></div>';
+
+    const asy=[];
+    triples(single.id).forEach(t=>{
+      if(t.a.id!==t.b.id && !allowed(single.id,t.b.id,t.a.id)) asy.push(t);
+    });
+    h+='<h3>One-way pairings</h3>';
+    if(!asy.length) h+='<p style="font-size:.88rem;color:var(--soft)">None &#8212; every pairing for this relationship is allowed in both directions.</p>';
+    else h+='<ul class="asym">'+asy.map(t=>
+        '<li><span class="ok">'+esc(t.a.name)+' &#8594; '+esc(t.b.name)+' allowed</span>'+
+        '<span class="no">'+esc(t.b.name)+' &#8594; '+esc(t.a.name)+' blocked</span></li>').join("")+'</ul>';
+    h+='</div>';
+  }
+
+  h+='<div class="card2"><h3>All rules</h3><div class="rulesgrid">';
+  rels.forEach(r=>{
+    const t=triples(r.id);
+    h+='<div class="rulegroup" style="border-left-color:'+r.colour+'"><b>'+esc(r.name)+'</b>'+
+       (t.length?t.map(x=>'<span>'+esc(x.a.name)+' &#8594; '+esc(x.b.name)+'</span>').join(""):'<span style="color:#C0392B">no valid pairings</span>')+
+       '</div>';
+  });
+  h+='</div>';
+  const empty=rels.filter(r=>!triples(r.id).length);
+  if(empty.length) h+='<div class="warn"><b>'+empty.length+' relationship type'+(empty.length===1?"":"s")+
+    ' with no valid pairings:</b> '+empty.map(r=>esc(r.name)).join(", ")+
+    '. Cards will still print, but no transcribed edge of that type can pass validation until you tick at least one cell.</div>';
+  h+='<p class="hint" style="margin-top:1rem">The rules live on the schema sheet, which goes on each table. '+
+     'They still drive validation: a link whose from-card and to-card types are not a ticked pairing for its link type gets flagged rather than silently entering the graph.</p>';
+  h+='</div>';
+
+  h+='<div class="card2"><h3>Palette</h3>'+
+     '<p style="font-size:.88rem;color:var(--soft)">Every new type is given the unused colour whose hue sits furthest from everything already in play &#8212; bright for nodes, pastel for relationships. Override any of them in the left panel.</p>'+
+     '<div class="swatches">'+ents.map(e=>'<span class="sw"><i style="background:'+e.colour+'"></i>'+esc(e.name)+'</span>').join("")+'</div>'+
+     '<div class="swatches">'+rels.map(r=>'<span class="sw"><i style="background:'+r.colour+'"></i>'+esc(r.name)+'</span>').join("")+'</div></div>';
+
+  $("#viewSchema").innerHTML=h;
+
+  $("#spick").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{schemaRel=+b.dataset.r;renderSchema();}));
+  const sb=$("#sb"); if(sb) sb.addEventListener("change",()=>{showBlocked=sb.checked;renderSchema();});
+  $("#viewSchema").querySelectorAll("input[data-s]").forEach(cb=>cb.addEventListener("change",()=>{
+    setRule(schemaRel,+cb.dataset.s,+cb.dataset.t,cb.checked); renderSchema();
+  }));
+  $("#viewSchema").querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{
+    const a=b.dataset.a, cur=triples(schemaRel);
+    if(a==="clear") rules[schemaRel]={};
+    if(a==="mirror") cur.forEach(t=>setRule(schemaRel,t.b.id,t.a.id,true));
+    if(a==="flip"){ rules[schemaRel]={}; cur.forEach(t=>setRule(schemaRel,t.b.id,t.a.id,true)); }
+    renderSchema();
+  }));
+}
+
+/* ================= cards view ================= */
+function renderPicker(){
+  let h="";
+  ents.forEach((e,i)=>{h+='<button class="chip" style="--c:'+e.colour+'" data-k="entity" data-i="'+i+'" aria-pressed="'+(sel.kind==="entity"&&sel.i===i)+'">'+(esc(e.name)||"(blank card)")+'</button>';});
+  const p=$("#picker"); p.innerHTML=h;
+  p.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{
+    sel={kind:b.dataset.k,i:+b.dataset.i}; renderPicker(); renderProofs();
+  }));
+}
+function renderProofs(){
+  const isE = true;
+  const meta = isE
+    ? "two cards per A4 &#183; cut across the middle &#183; fold each card down the middle: INFO on the front (right-hand page), LINKS on the back (left-hand page)"
+    : "toolkit v1 (for linking existing cards) &#183; one card for every relationship &#183; three per A4 &#183; cut along the two lines &#183; fold across into a long strip: title, from &#8594; to and type ticks on the front; notes / sketch, significance and confidence on the back";
+  const name = isE ? "Node card" : "Relationship card";
+  $("#proofs").innerHTML =
+    '<div class="proof"><p class="prooflabel"><b>'+name+'s &#8212; one A4 sheet, one side</b><span>'+meta+'</span></p>'+
+    '<div class="pagewrap">'+currentCardSVG(1)+'</div></div>';
+  sizeSheets();
+}
+function sizeSheets(){
+  const w=$(".stage").clientWidth-40;
+  document.documentElement.style.setProperty("--mm",Math.max(1.4,Math.min(3.4,w/210))+"px");
+}
+
+/* ================= left panel ================= */
+function renderLists(){
+  $("#entlist").innerHTML=ents.map((e,i)=>
+    '<div class="typerow"><input type="color" value="'+e.colour+'" data-t="ec" data-i="'+i+'" aria-label="Colour">'+
+    '<input type="text" value="'+esc(e.name)+'" data-t="en" data-i="'+i+'" aria-label="Node type name" placeholder="Leave empty for a blank card">'+
+    '<button class="xbtn" data-t="ex" data-i="'+i+'" aria-label="Remove">&times;</button>'+
+    '<input type="text" class="askin" maxlength="70" value="'+esc(e.eg||"")+'" data-t="eg" data-i="'+i+'" aria-label="Examples" placeholder="Examples"></div>').join("");
+  $("#rellist").innerHTML=rels.map((r,i)=>
+    '<div class="typerow"><input type="color" value="'+r.colour+'" data-t="rc" data-i="'+i+'" aria-label="Colour">'+
+    '<input type="text" value="'+esc(r.name)+'" data-t="rn" data-i="'+i+'" aria-label="Relationship type name" placeholder="Link type name">'+
+    '<button class="xbtn" data-t="rx" data-i="'+i+'" aria-label="Remove">&times;</button>'+
+    '<input type="text" class="askin" maxlength="90" value="'+esc(r.desc||"")+'" data-t="rd" data-i="'+i+'" aria-label="What this link type means" placeholder="What this link type means"></div>').join("");
+
+  $("#addent").disabled = ents.length>=MAXT;
+  $("#addrel").disabled = rels.length>=MAXREL;
+  $("#entnote").textContent = ents.length+" of "+MAXT+" node types"+(ents.length>=MAXT?" — limit reached":"");
+  $("#relnote").textContent = rels.length+" of "+MAXREL+" link types"+(rels.length>=MAXREL?" — limit reached (the card has room for 5)":"");
+
+  document.querySelectorAll("[data-t]").forEach(el=>{
+    const t=el.dataset.t,i=+el.dataset.i;
+    if(t==="en") el.addEventListener("input",()=>{ents[i].name=el.value;softRefresh();});
+    if(t==="eq") el.addEventListener("input",()=>{ents[i].ask=el.value;softRefresh();});
+    if(t==="eg") el.addEventListener("input",()=>{ents[i].eg=el.value;softRefresh();});
+    if(t==="rd") el.addEventListener("input",()=>{rels[i].desc=el.value;softRefresh();});
+    if(t==="ec") el.addEventListener("input",()=>{ents[i].colour=el.value;softRefresh();});
+    if(t==="rn") el.addEventListener("input",()=>{rels[i].name=el.value;softRefresh();});
+    if(t==="rc") el.addEventListener("input",()=>{rels[i].colour=el.value;softRefresh();});
+    if(t==="ex") el.addEventListener("click",()=>{
+      if(ents.length<2) return;
+      const gone=ents[i].id; ents.splice(i,1);
+      Object.keys(rules).forEach(rid=>Object.keys(rules[rid]).forEach(k=>{
+        const p=k.split("|"); if(+p[0]===gone||+p[1]===gone) delete rules[rid][k];
+      }));
+      if(sel.kind==="entity")sel.i=0; redraw();
+    });
+    if(t==="rx") el.addEventListener("click",()=>{
+      if(rels.length<2) return;
+      const gone=rels[i].id; rels.splice(i,1); delete rules[gone];
+      if(schemaRel===gone) schemaRel=rels[0].id;
+      redraw();
+    });
+  });
+}
+function softRefresh(){renderPicker();if(view==="cards")renderProofs();else renderSchema();}
+function redraw(){renderLists();renderPicker();if(view==="cards")renderProofs();else renderSchema();}
+
+$("#addent").addEventListener("click",()=>{
+  if(ents.length>=MAXT) return;
+  ents.push({id:nid(),name:"",colour:pickColour(ENT_PALETTE,ents.map(e=>e.colour)),ask:"",eg:""});
+  sel={kind:"entity",i:ents.length-1}; redraw();
+});
+$("#addrel").addEventListener("click",()=>{
+  if(rels.length>=MAXREL) return;
+  const r={id:nid(),name:"",colour:pickColour(REL_PALETTE,rels.map(x=>x.colour)),desc:""};
+  rels.push(r); rules[r.id]={};
+  schemaRel=r.id; redraw();
+});
+["proj","theme","first","cop"].forEach(id=>$("#"+id).addEventListener("input",softRefresh));
+
+function setView(v){
+  view=v;
+  $("#tab-cards").setAttribute("aria-selected",String(v==="cards"));
+  $("#tab-schema").setAttribute("aria-selected",String(v==="schema"));
+  $("#viewCards").hidden = v!=="cards";
+  $("#viewSchema").hidden = v!=="schema";
+  if(v==="schema") renderSchema(); else renderProofs();
+}
+$("#tab-cards").addEventListener("click",()=>setView("cards"));
+$("#tab-schema").addEventListener("click",()=>setView("schema"));
+
+/* ================= print ================= */
+function page(svg){return '<div class="pagewrap">'+svg+'</div>';}
+function doPrint(html){
+  const root=$("#printroot"); root.innerHTML=html;
+  const after=()=>{root.innerHTML="";window.removeEventListener("afterprint",after);};
+  window.addEventListener("afterprint",after); window.print();
+}
+$("#pent").addEventListener("click",()=>{
+  let h="",c=copies();
+  ents.forEach(e=>{const m=Math.max(c,(e.preset||[]).filter(Boolean).length);for(let n=1;n<=m;n+=2)h+=page(nodeCardSVG(e,n));});
+  doPrint(h);
+});
+$("#pone").addEventListener("click",()=>{
+  let h="",c=copies();
+  for(let n=1;n<=c;n+=2) h+=page(currentCardSVG(n));
+  doPrint(h);
+});
+$("#pschema").addEventListener("click",()=>{
+  const keep=schemaRel, keepB=showBlocked;
+  schemaRel=0; showBlocked=false;
+  const dia=buildSVG();
+  schemaRel=keep; showBlocked=keepB;
+
+  let rows="";
+  rels.forEach(r=>{
+    const t=triples(r.id);
+    rows+='<tr><td class="rl"><em style="background:'+r.colour+'"></em>'+esc(r.name)+'</td><td>'+
+      (t.length?t.map(x=>esc(x.a.name)+" &#8594; "+esc(x.b.name)).join("<br>"):"<i>no valid pairings</i>")+
+      '</td></tr>';
+  });
+  const s1='<div class="sheet"><div style="position:absolute;inset:'+mm(12)+'">'+
+    '<p class="sTitle">'+esc(proj())+' &#8212; knowledge graph schema</p>'+
+    '<p class="sSub">'+ents.length+' node types &#183; '+rels.length+' relationship types &#183; arrows run source &#8594; target</p>'+
+    '<div style="width:100%">'+dia+'</div>'+
+    '<table class="sTab" style="margin-top:'+mm(5)+'"><thead><tr><th>Node card</th><th>Examples</th></tr></thead><tbody>'+
+    ents.map(e=>'<tr><td class="rl"><em style="background:'+e.colour+'"></em>'+esc(e.name)+'</td><td>'+esc(e.eg||"")+'</td></tr>').join("")+
+    '</tbody></table>'+
+    '<table class="sTab" style="margin-top:'+mm(5)+'"><thead><tr><th>Link type</th><th>What it means</th></tr></thead><tbody>'+
+    rels.map(r=>'<tr><td class="rl"><em style="background:'+r.colour+'"></em>'+esc(r.name)+'</td><td>'+esc(r.desc||"")+'</td></tr>').join("")+
+    '</tbody></table></div></div>';
+  const s2='<div class="sheet"><div style="position:absolute;inset:'+mm(14)+'">'+
+    '<p class="sTitle">Valid pairings</p>'+
+    '<p class="sSub">A relationship is valid only in the direction shown. Anything not listed here is blocked.</p>'+
+    '<table class="sTab"><thead><tr><th>Relationship</th><th>Source &#8594; Target</th></tr></thead><tbody>'+rows+
+    '</tbody></table></div></div>';
+  doPrint(s1+s2);
+});
+
+/* ================= files ================= */
+function download(name,text,mime){
+  const b=new Blob([text],{type:mime||"text/plain;charset=utf-8"});
+  const u=URL.createObjectURL(b),a=document.createElement("a");
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),3000);
+}
+$("#cardsvg").addEventListener("click",()=>{
+  const nm = (ents[sel.i]||ents[0]).name||"blank";
+  const slug = String(nm).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"card";
+  download("co-dkg-card-"+slug+".svg",
+    '<?xml version="1.0" encoding="UTF-8"?>\n'+currentCardSVG(1),"image/svg+xml");
+});
+$("#svg").addEventListener("click",()=>{
+  const keep=schemaRel; if(view!=="schema") schemaRel=0;
+  const s=buildSVG().replace(' class="schema"','');
+  schemaRel=keep;
+  download("co-dkg-schema.svg",'<?xml version="1.0" encoding="UTF-8"?>\n'+s,"image/svg+xml");
+});
+
+window.addEventListener("resize",sizeSheets);
+redraw();
+</script>
+</body>
+</html>
